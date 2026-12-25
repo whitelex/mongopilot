@@ -1,0 +1,49 @@
+# Optional self-hosted homelab stack.
+# Includes MongoPilot + a sample authenticated MongoDB 8 service.
+# Copy .env.example to .env and fill in strong random values before running:
+#   docker compose up -d --build
+
+services:
+  mongopilot:
+    build: .
+    container_name: mongopilot
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongopilot_admin:change-me-strong-password@mongodb:27017/admin?authSource=admin}
+      MONGODB_CLUSTER_LABEL: ${MONGODB_CLUSTER_LABEL:-Homelab Cluster}
+      MONGODB_DEFAULT_DB: ${MONGODB_DEFAULT_DB:-admin}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env}
+      MCP_API_KEY: ${MCP_API_KEY:?Set MCP_API_KEY in .env}
+      MCP_ENABLED: ${MCP_ENABLED:-true}
+      MCP_READ_ONLY: ${MCP_READ_ONLY:-false}
+      ALLOW_DESTRUCTIVE_ACTIONS: ${ALLOW_DESTRUCTIVE_ACTIONS:-true}
+      AUDIT_DB_NAME: ${AUDIT_DB_NAME:-}
+      LOGIN_COOKIE_SECURE: ${LOGIN_COOKIE_SECURE:-false}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+  # Comment out this service if you already run your own MongoDB server.
+  mongodb:
+    image: mongo:8.0
+    container_name: mongopilot-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-mongopilot_admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?Set MONGO_INITDB_ROOT_PASSWORD in .env}
+    volumes:
+      - mongodb_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  mongodb_data:

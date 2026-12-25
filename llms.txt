@@ -1,0 +1,17 @@
+# MongoPilot
+
+> Self-hosted Atlas-style MongoDB control plane with a built-in Model Context Protocol (MCP) server for AI agents.
+
+## Capabilities
+- Web UI for cluster overview metrics, databases, collections (standard, capped, time-series), documents (EJSON CRUD), indexes, read-only aggregations, schema inference, database users, custom roles, and audit logs.
+- Native stateless Streamable HTTP MCP endpoint at `/api/mcp` secured with `Authorization: Bearer <MCP_API_KEY>`.
+- Zero-dependency stdio bridge at `scripts/mcp-stdio.mjs` for stdio-only MCP clients such as Claude Desktop.
+- Safety modes: `MCP_ENABLED=false`, `MCP_READ_ONLY=true`, `ALLOW_DESTRUCTIVE_ACTIONS=false`, and mandatory `confirm: true` on destructive MCP tools.
+
+## Entrypoints for AI Agents
+- `AGENTS.md`: Architecture, conventions, security invariants, commands, and extension workflow.
+- `docs/MCP_GUIDE.md`: Complete MCP tool list, JSON-RPC examples, and client configurations.
+- `docs/VERCEL_DEPLOY.md`: Deploying to Vercel with all required and optional environment variables.
+- `docs/HOMELAB_NETWORKING.md`: Safely reaching a self-hosted homelab MongoDB from Vercel or Docker.
+- `docs/ARCHITECTURE.md`: Diagrams and technical design notes.
+- `.env.example`: Complete environment variable template with placeholders only.
